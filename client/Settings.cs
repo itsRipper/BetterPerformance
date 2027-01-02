@@ -5,6 +5,14 @@ namespace BetterPerformance;
 
 internal sealed class Settings(ConfigFile config)
 {
+    public ConfigEntry<bool> QuietCollection { get; } = config.Bind("1. Smooth frames", "Clean up memory in the inventory", true,
+        "Cleans up memory while your inventory is open and, with enough free memory, waits longer before doing it during play. The short freeze this causes then happens less often in a fight.");
+    public ConfigEntry<bool> WorkerCleanup { get; } = config.Bind("1. Smooth frames", "Keep memory cleanup in small steps", true,
+        "Stops background work from forcing a whole memory cleanup at once, which makes the game stutter for up to a second.");
+    public ConfigEntry<bool> BotPaths { get; } = config.Bind("1. Smooth frames", "Spread bot path searches", true,
+        "Bots that look for a way at the same moment do so one after another over a few frames, and searches that would fail anyway are left out.");
+    public ConfigEntry<bool> BotBatches { get; } = config.Bind("1. Smooth frames", "Prepare bots one by one", true,
+        "The server sends new bots in large groups. They are prepared over many frames instead of all at once, which freezes the game for a moment.");
     public ConfigEntry<bool> PacedCollection { get; } = config.Bind("1. Smooth frames", "Paced memory cleanup", false,
         "Cleans up memory in many short steps instead of a few long ones. Can cost frame rate: compare with the benchmark before keeping it.");
     public ConfigEntry<float> CollectionStepMs { get; } = config.Bind("1. Smooth frames", "Cleanup step (ms)", 1f,
@@ -15,7 +23,7 @@ internal sealed class Settings(ConfigFile config)
         "Keeps the game's main thread from waiting behind its own background threads. Compare with the benchmark before keeping it.");
 
     public ConfigEntry<bool> AdaptiveDetail { get; } = config.Bind("2. Frame rate", "Adaptive detail", true,
-        "Reduces distant detail and shadow distance only while the frame rate stays below the minimum, and restores them afterwards.");
+        "Reduces ambient occlusion, distant detail and shadow distance only while the frame rate stays below the minimum, and restores them afterwards.");
     public ConfigEntry<int> MinimumFps { get; } = config.Bind("2. Frame rate", "Minimum FPS", 50,
         new ConfigDescription("Adaptive detail does nothing above this frame rate.", new AcceptableValueRange<int>(30, 200)));
     public ConfigEntry<bool> ScopeRelief { get; } = config.Bind("2. Frame rate", "Scope relief", true,
@@ -26,6 +34,12 @@ internal sealed class Settings(ConfigFile config)
         "Characters pass their new positions to the physics engine together instead of one by one.");
     public ConfigEntry<bool> DarkLamps { get; } = config.Bind("2. Frame rate", "Skip dark lamps", true,
         "Lamps the game has dimmed to zero are switched off until they shine again. The picture stays the same.");
+    public ConfigEntry<bool> HiddenBelts { get; } = config.Bind("2. Frame rate", "Skip hidden ammo belts", true,
+        "Ammunition belts of mounted machine guns are not animated while the gun is out of sight.");
+    public ConfigEntry<bool> HiddenBots { get; } = config.Bind("2. Frame rate", "Animate hidden bots less", true,
+        "Bots out of your sight are animated every fourth frame. They walk as far and fight as before. Bots that see an enemy are not affected.");
+    public ConfigEntry<bool> HiddenObjects { get; } = config.Bind("2. Frame rate", "Skip objects behind walls", true,
+        "Objects that are completely behind buildings are no longer drawn. They appear before you can see them, and shadows stay the same.");
     public ConfigEntry<bool> SpareCharacters { get; } = config.Bind("2. Frame rate", "Prepare characters early", true,
         "Keeps a few characters prepared, so that the game does not freeze for a moment when bots spawn.");
     public ConfigEntry<bool> AllProcessors { get; } = config.Bind("2. Frame rate", "Use all processor threads", false,

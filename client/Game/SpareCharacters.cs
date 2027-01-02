@@ -6,7 +6,7 @@ using EFT;
 namespace BetterPerformance.Game;
 
 // EFT prepares characters for bots while it loads, but on SPT 5.0.0 that fails on the first one, and every bot is then built
-// within a single frame when it spawns. This keeps a few ready, built by the game in small steps.
+// within a single frame when it spawns. This keeps a few ready, built by EFT in small steps.
 internal sealed class SpareCharacters(Settings settings, ManualLogSource log) : IOptimisation
 {
     private const int Spares = 8;

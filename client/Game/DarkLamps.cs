@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BetterPerformance.Game;
 
 // EFT dims lamps out of sight to zero but leaves them enabled, several thousand on Streets, and Unity goes through all of them
-// every frame. They stay switched off until the game brightens them, which wakes them in the same call.
+// every frame. They stay switched off until EFT brightens them, which wakes them in the same call.
 internal sealed class DarkLamps(Settings settings) : IOptimisation
 {
     private const int LampsPerFrame = 50;
@@ -36,7 +36,7 @@ internal sealed class DarkLamps(Settings settings) : IOptimisation
         {
             if (++_next >= Lamps.Count) _next = 0;
             var lamp = Lamps[_next];
-            if (lamp != null)
+            if (Direct.Exists(lamp))
             {
                 Refresh(lamp);
                 continue;
@@ -58,13 +58,13 @@ internal sealed class DarkLamps(Settings settings) : IOptimisation
     {
         if (!_active) return;
         var light = lamp._light;
-        if (light == null) return;
-        if (light.intensity > 0f)
+        if (!Direct.Exists(light)) return;
+        if (Direct.Intensity(light) > 0f)
         {
             if (Asleep.Remove(lamp.Pointer)) Wake(lamp);
         }
         // Other components control flickering and volumetric lamps too.
-        else if (light.enabled && lamp._flicker == null && lamp._volumetricLight == null)
+        else if (Direct.IsEnabled(light) && !Direct.Exists(lamp._flicker) && !Direct.Exists(lamp._volumetricLight))
         {
             light.enabled = false;
             Asleep[lamp.Pointer] = lamp;

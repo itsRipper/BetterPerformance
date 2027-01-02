@@ -48,7 +48,7 @@ internal sealed class GroupedPhysics(Settings settings) : IOptimisation
     {
         // If it's already off, another mod handles it.
         if (!_active || _holding || !Physics.autoSyncTransforms) return false;
-        var frame = Time.frameCount;
+        var frame = Direct.Frame;
         if (step != _step || frame != _frame)
         {
             _step = step;
@@ -103,7 +103,7 @@ internal sealed class GroupedPhysics(Settings settings) : IOptimisation
 
         // Skip the local player, whose shots need exact hitbox positions.
         [PatchPrefix]
-        private static void Prefix(Player __instance, out bool __state) => __state = !__instance.IsYourPlayer && Hold(Step.Late);
+        private static void Prefix(Player __instance, out bool __state) => __state = !Direct.IsYours(__instance) && Hold(Step.Late);
 
         [PatchFinalizer]
         private static void Finalizer(bool __state) { if (__state) Release(); }

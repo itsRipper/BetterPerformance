@@ -10,7 +10,7 @@ namespace BetterPerformance.Game;
 // EFT draws the world a second time for a magnified scope. Meanwhile the view around it gets less distant detail.
 internal sealed class ScopeRelief(Settings settings, ManualLogSource log) : IOptimisation
 {
-    private const float LodScale = 0.75f;
+    private const float ScopedLodScale = 0.75f;
     private const float ShadowScale = 0.7f;
 
     private static IntPtr _mainController;
@@ -21,6 +21,8 @@ internal sealed class ScopeRelief(Settings settings, ManualLogSource log) : IOpt
 
     private Camera? _main;
     private bool _reported;
+
+    public static float LodScale => _scoped ? ScopedLodScale : 1f;
 
     public string Name => "ScopeRelief";
     public bool Enabled => settings.ScopeRelief.Value;
@@ -80,7 +82,7 @@ internal sealed class ScopeRelief(Settings settings, ManualLogSource log) : IOpt
             // Thermal goggles also save and restore the shadow distance here, so our lower value could get stuck.
             if (_thermalGoggles != null && _thermalGoggles.On) return;
             // EFT has just saved lodBias for this camera and puts it back in OnPostRender.
-            QualitySettings.lodBias *= LodScale;
+            QualitySettings.lodBias *= ScopedLodScale;
             _shadowDistance = QualitySettings.shadowDistance;
             QualitySettings.shadowDistance = _shadowDistance * ShadowScale;
             _applied = true;

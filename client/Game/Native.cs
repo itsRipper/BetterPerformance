@@ -17,10 +17,27 @@ internal static class Native
     [DllImport("kernel32.dll")] public static extern nint GetCurrentThread();
     [DllImport("kernel32.dll")] public static extern int GetThreadPriority(nint thread);
     [DllImport("kernel32.dll")] public static extern bool SetThreadPriority(nint thread, int priority);
-    [DllImport("kernel32.dll")] private static extern nint GetCurrentProcess();
+    [DllImport("kernel32.dll")] private static extern int GetThreadDescription(nint thread, out nint name);
+    [DllImport("kernel32.dll")] private static extern nint OpenThread(uint access, bool inherit, int id);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(nint handle);
+    [DllImport("kernel32.dll")] private static extern nint LocalFree(nint memory);
+    [DllImport("kernel32.dll")] public static extern nint GetCurrentProcess();
     [DllImport("kernel32.dll")] private static extern bool GetProcessAffinityMask(nint process, out nuint processMask, out nuint systemMask);
     [DllImport("kernel32.dll")] private static extern bool SetProcessAffinityMask(nint process, nuint mask);
     [DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref MemoryStatus status);
+
+    public static string ThreadName(int id)
+    {
+        const uint queryLimitedInformation = 0x0800;
+        var thread = OpenThread(queryLimitedInformation, false, id);
+        if (thread == 0) return "";
+        var found = GetThreadDescription(thread, out var text) >= 0;
+        CloseHandle(thread);
+        if (!found) return "";
+        var name = Marshal.PtrToStringUni(text) ?? "";
+        LocalFree(text);
+        return name;
+    }
 
     public static long AvailablePhysicalBytes()
     {

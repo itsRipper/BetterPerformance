@@ -7,6 +7,8 @@ namespace BetterPerformance.Game;
 
 internal sealed class Raid(Settings settings, Optimisations optimisations, SpareCharacters spares, ManualLogSource log)
 {
+    private const string Hideout = "hideout";
+
     private readonly Benchmark _benchmark = new(settings, optimisations, log);
     private readonly Profile _profile = new(settings, log);
     private int _worldId;
@@ -65,13 +67,15 @@ internal sealed class Raid(Settings settings, Optimisations optimisations, Spare
         if (worldId != _worldId) return;
         _loading = false;
         _map = Singleton<GameWorld>.Instance.LocationId;
+        // With Fika the hideout has the same world type as a raid. Story scenes have no location.
+        if (string.IsNullOrEmpty(_map) || _map == Hideout) return;
         _started = true;
         log.LogDebug($"BP_RAID map={_map}");
     }
 
     private void Tick(float deltaTime)
     {
-        // The profiler slows the game down and would ruin a benchmark.
+        // The profiler slows EFT down and would ruin a benchmark.
         if (Input.GetKeyDown(settings.BenchmarkKey.Value) && !_profile.Running) _benchmark.Toggle(_map);
         if (Input.GetKeyDown(settings.ProfileKey.Value) && !_benchmark.Running) _profile.Toggle(_map);
         optimisations.Tick(deltaTime);

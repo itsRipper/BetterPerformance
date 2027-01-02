@@ -12,3 +12,4 @@ research/
 *.user
 measurements/
 symbols/
+__pycache__/
